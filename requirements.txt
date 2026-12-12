@@ -1,0 +1,6 @@
+streamlit
+supabase
+google-genai
+pandas
+plotly
+Pillow
