@@ -523,27 +523,46 @@ with tab1:
         day_options[1]: today_d,
         day_options[2]: today_d + timedelta(days=1),
     }
-    current_opt = next((k for k, v in day_map.items() if v == selected_date), day_options[1])
-    picked_opt = st.segmented_control(
+
+    def _on_segmented_change():
+        opt = st.session_state.get("day_segmented")
+        if opt in day_map:
+            st.session_state["selected_med_date"] = day_map[opt]
+            st.session_state["quick_date_picker"] = day_map[opt]
+
+    def _on_quick_date_change():
+        picked = st.session_state.get("quick_date_picker")
+        if picked:
+            st.session_state["selected_med_date"] = picked
+            st.session_state["day_segmented"] = next(
+                (k for k, v in day_map.items() if v == picked),
+                None,
+            )
+
+    if "day_segmented" not in st.session_state:
+        st.session_state["day_segmented"] = next(
+            (k for k, v in day_map.items() if v == selected_date),
+            day_options[1],
+        )
+
+    st.segmented_control(
         "Chọn ngày xem lịch",
         options=day_options,
-        default=current_opt,
         label_visibility="collapsed",
         key="day_segmented",
+        on_change=_on_segmented_change,
     )
-    if picked_opt and day_map[picked_opt] != selected_date:
-        st.session_state["selected_med_date"] = day_map[picked_opt]
-        st.rerun()
 
-    with st.expander(f"📅 Đang xem: {selected_date.strftime('%d/%m/%Y')} — Chọn ngày khác", expanded=False):
-        picked_date = st.date_input(
+    with st.expander(
+        f"📅 Đang xem: {selected_date.strftime('%d/%m/%Y')} — Chọn ngày khác",
+        expanded=(selected_date not in day_map.values()),
+    ):
+        st.date_input(
             "Chọn ngày bất kỳ",
             value=selected_date,
             key="quick_date_picker",
+            on_change=_on_quick_date_change,
         )
-        if picked_date != selected_date:
-            st.session_state["selected_med_date"] = picked_date
-            st.rerun()
 
     if not meds:
         st.info(
