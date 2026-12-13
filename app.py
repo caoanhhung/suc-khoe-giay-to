@@ -10,7 +10,12 @@ from google import genai
 from google.genai import types
 
 st.set_page_config(page_title="Sức khoẻ và giấy tờ", page_icon="🩺", layout="centered")
-
+from privacy_ui import (
+    delete_all_user_records,
+    render_delete_data_section,
+    render_privacy_section,
+    render_upload_privacy_note,
+)
 MAX_FILES_PER_UPLOAD = 5
 MAX_TOTAL_UPLOAD_MB = 15
 DEFAULT_FREE_AI_LIMIT = 5
@@ -453,6 +458,17 @@ with st.expander(f"☕ Ủng hộ duy trì & mở thêm lượt quét AI (Còn {
     if st.button("📩 Tôi đã chuyển khoản ủng hộ", key="btn_notify_donate", use_container_width=True):
         st.success("Cảm ơn bạn đã ủng hộ! Hạn mức lượt AI của tài khoản sẽ được cập nhật sớm.")
 
+with st.expander("🔒 Quyền riêng tư & Xóa dữ liệu cá nhân", expanded=False):
+    render_privacy_section(
+        app_name="Sức khoẻ và giấy tờ",
+        contact_info="Nhắn trực tiếp cho Hùng nếu cần hỗ trợ hoặc góp ý về quyền riêng tư.",
+    )
+    st.markdown("")
+    render_delete_data_section(
+        user_id=user_id,
+        delete_user_data_callback=lambda uid: delete_all_user_records(supabase, uid),
+    )
+
 tab1, tab2, tab3 = st.tabs([
     "💊 Lịch thuốc",
     "🧪 Xét nghiệm",
@@ -662,6 +678,7 @@ with tab1:
             accept_multiple_files=True,
             key="t1_upload",
         )
+        render_upload_privacy_note()
         media_t1, preview_imgs_t1, err_t1 = build_media_parts(t1_ups)
         if err_t1:
             st.warning(err_t1)
@@ -983,6 +1000,7 @@ with tab2:
             accept_multiple_files=True,
             key="t2_upload",
         )
+        render_upload_privacy_note()
         facility = st.text_input("Nơi khám / Bệnh viện (tuỳ chọn)", placeholder="Ví dụ: Bệnh viện Chợ Rẫy")
         media_t2, preview_imgs_t2, err_t2 = build_media_parts(t2_ups)
         if err_t2:
@@ -1207,6 +1225,7 @@ with tab3:
             accept_multiple_files=True,
             key="t3_upload",
         )
+        render_upload_privacy_note()
         media_t3, preview_imgs_t3, err_t3 = build_media_parts(t3_ups)
         if err_t3:
             st.warning(err_t3)
