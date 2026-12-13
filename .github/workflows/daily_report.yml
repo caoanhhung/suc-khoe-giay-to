@@ -1,0 +1,24 @@
+name: Daily Telegram Engagement Report
+
+on:
+  schedule:
+    # 14:00 UTC = 21:00 tối giờ Việt Nam mỗi ngày
+    - cron: "0 14 * * *"
+  workflow_dispatch: # Bấm chạy test tay bất cứ lúc nào
+
+jobs:
+  send-telegram-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install supabase
+      - name: Run daily stats & notify Telegram
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python daily_report.py
